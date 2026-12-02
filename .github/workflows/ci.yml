@@ -1,4 +1,4 @@
-name: Bash Script CI
+name: CI and Docker Build
 
 on:
   push:
@@ -31,3 +31,24 @@ jobs:
             exit 1
           fi
           printf '%s\n' 'Тесты успешно пройдены!'
+
+  docker-build:
+    needs: lint-and-test
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build Docker image
+        run: docker build --tag "my-app:${GITHUB_SHA}" .
+      - name: Test Docker container
+        shell: bash
+        run: |
+          docker run -d --name test_app -p 127.0.0.1:8080:8080 "my-app:${GITHUB_SHA}"
+          trap 'docker rm -f test_app >/dev/null' EXIT
+          response=$(curl --fail --silent --show-error \
+            --retry 10 --retry-connrefused --retry-delay 1 --max-time 2 \
+            http://127.0.0.1:8080/)
+          printf 'HTTP response: %s\n' "$response"
+          test "$response" = 'Docker web app is running'
