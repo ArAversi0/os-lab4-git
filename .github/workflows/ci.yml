@@ -1,0 +1,33 @@
+name: Bash Script CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  lint-and-test:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Run ShellCheck linter
+        run: shellcheck app_calculator.sh
+      - name: Run unit tests
+        run: |
+          output=$(./app_calculator.sh 5 10)
+          if [[ $output != 'Сумма: 15' ]]; then
+            printf 'Тест провален: ожидалось «Сумма: 15», получено «%s»\n' "$output"
+            exit 1
+          fi
+          if ./app_calculator.sh 5; then
+            printf '%s\n' 'Тест провален: пропущенный аргумент должен приводить к ошибке'
+            exit 1
+          fi
+          printf '%s\n' 'Тесты успешно пройдены!'
