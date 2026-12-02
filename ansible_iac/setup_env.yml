@@ -1,0 +1,33 @@
+---
+- name: Configure the local web environment
+  hosts: local
+  become: true
+  gather_facts: false
+
+  tasks:
+    - name: Install Nginx
+      ansible.builtin.apt:
+        name: nginx
+        state: present
+        update_cache: true
+        cache_valid_time: 3600
+
+    - name: Write the lab web page
+      ansible.builtin.copy:
+        dest: /var/www/html/index.html
+        content: |
+          <!doctype html>
+          <html lang="ru">
+          <meta charset="utf-8">
+          <title>Ansible IaC</title>
+          <h1>Инфраструктура настроена через Ansible (IaC)</h1>
+          </html>
+        owner: root
+        group: root
+        mode: "0644"
+
+    - name: Ensure Nginx is started and enabled
+      ansible.builtin.service:
+        name: nginx
+        state: started
+        enabled: true

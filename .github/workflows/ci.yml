@@ -57,3 +57,17 @@ jobs:
           response=$(cat "$response_file")
           printf 'HTTP response: %s\n' "$response"
           test "$response" = 'Docker web app is running'
+
+  ansible-lint:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Run Ansible Lint
+        uses: ansible/ansible-lint@v26.11.1
+        with:
+          args: ansible_iac/setup_env.yml
+        env:
+          ANSIBLE_INVENTORY: ${{ github.workspace }}/ansible_iac/hosts.ini
