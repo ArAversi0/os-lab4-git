@@ -71,3 +71,14 @@ jobs:
           args: ansible_iac/setup_env.yml
         env:
           ANSIBLE_INVENTORY: ${{ github.workspace }}/ansible_iac/hosts.ini
+
+  compose-validate:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Validate Docker Compose file
+        working-directory: monitoring
+        run: docker compose config --quiet
